@@ -1,11 +1,11 @@
 -- Row count and date range.
 SELECT COUNT(*), MIN(date), MAX(date) FROM weather_raw;
 
-/*
 
-| count | min        | max        |
-| ----- | ---------- | ---------- |
-| 365   | 2023-01-01 | 2023-12-31 |
+-- Result:
+-- total_rows | earliest_date | latest_date
+--  ----- | ---------- | ---------- |
+--  365   | 2023-01-01 | 2023-12-31 |
 
 */
 
@@ -18,11 +18,11 @@ OR temperature_2m_min IS NULL
 OR precipitation_sum IS NULL
 OR wind_speed_10m_max IS NULL
 
-/*
 
-| count |
-| ----- |
-| 0     |
+-- Result:
+--  count |
+-- ----- |
+-- 0     |
 
 */
 

@@ -10,3 +10,4 @@ CACHEDIR.TAG
 .env
 
 cdt_copilot_code_sample
+supabase_connection_local

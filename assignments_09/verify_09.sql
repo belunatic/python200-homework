@@ -9,3 +9,10 @@ OR temperature_2m_max IS NULL
 OR temperature_2m_min IS NULL
 OR precipitation_sum IS NULL
 OR wind_speed_10m_max IS NULL
+
+/*
+Do your SQL results match your Python results from Step 4?
+- Yes they don match
+Is the row count exactly what you expected for one year of daily data? Is the latest date what you expected? If either one is different, explain why. Look back at every place in this assignment where you wrote rows to weather_raw.
+- Yes I expected the 365 count and the date and the latest date to be 2023-12-13
+*/

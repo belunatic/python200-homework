@@ -67,7 +67,7 @@ response = supabase.table("weather_raw").select("*").execute()
 print(f"There are {len(response.data)} rows in the database \n")
 
 #print earliest and latest
-earliest = supabase.table("weather_raw").select("date").limit(1).execute()
+earliest = supabase.table("weather_raw").select("date").order('date',desc=False).limit(1).execute()
 print(f"Earliest Date: {earliest.data} \n")
 latest = supabase.table("weather_raw").select("date").order('date',desc=True).limit(1).execute()
 print(f"Latest Date: {latest.data} \n")

@@ -64,13 +64,13 @@ Idempotency tell me that every time I run my script I will get the same output
 # --- Verify ---
 response = supabase.table("weather_raw").select("*").execute()
 #print number or rows
-print(f"There are {response.data} rows in the database \n")
+print(f"There are {len(response.data)} rows in the database \n")
 
 #print earliest and latest
 earliest = supabase.table("weather_raw").select("date").limit(1).execute()
 print(f"Earliest Date: {earliest.data} \n")
 latest = supabase.table("weather_raw").select("date").order('date',desc=True).limit(1).execute()
-print(f"Earliest Date: {latest.data} \n")
+print(f"Latest Date: {latest.data} \n")
 
 #print 2023-07-04
 specific_date = supabase.table("weather_raw").select("*").eq('date', '2023-07-04').execute()

@@ -1,3 +1,7 @@
+'''
+Video Link: https://youtu.be/jJRHziehyQQ
+'''
+
 import os
 from dotenv import load_dotenv
 from supabase import create_client

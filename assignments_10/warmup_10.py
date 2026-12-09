@@ -88,7 +88,7 @@ def call_with_retry(client, messages, max_retries=3):
             return summary
            
         except Exception as e:
-            ++retry_count
+            retry_count += 1
 
             if retry_count < max_retries:
                 time.sleep(2)

@@ -106,7 +106,7 @@ def enrich(enrichment_records, raw_records):
                 messages=[
                     {"role": "system", "content": SYSTEM_PROMPT},
                     {"role": "user", "content": make_user_message(
-                        raw_row, enrichment_records["good_for_running"], enrichment_records["confidence"]
+                        raw_row, record["good_for_running"], record["confidence"]
                     )},
                 ],
                 max_tokens=100,

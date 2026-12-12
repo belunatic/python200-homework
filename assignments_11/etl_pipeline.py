@@ -5,10 +5,9 @@ from supabase import create_client
 from openai import OpenAI
 
 import requests
-
-import joblib
-import pandas as pd
 from prefect import task
+
+from weather_model import WeatherClassifier
 
 load_dotenv()
 
@@ -34,7 +33,7 @@ LATITUDE  = 33.88
 LONGITUDE = -118.30
 
 @task(retries=2, retry_delay_seconds=10)
-def extract_weather_data() -> list:
+def extract() -> list:
     '''
     Extract the weather data from Open_Meteo API
 
@@ -72,7 +71,7 @@ def extract_weather_data() -> list:
 # LOAD
 
 @task(retries=2, retry_delay_seconds=5)
-def load_raw_data(records: list) -> None:
+def load_raw(records: list) -> None:
     '''
     Load the extracted / raw data to the Supabase Database
 
@@ -87,7 +86,7 @@ def load_raw_data(records: list) -> None:
     print(f"Upserted {len(response.data)} rows into weather_raw") 
 
 @task
-def double_transform_data(raw_records: list) -> list:
+def transform(raw_records: list) -> list:
 
     '''
         Double-transforming, using ML model for classifying the records and LLM to produce a human-readable summary
@@ -111,26 +110,24 @@ def double_transform_data(raw_records: list) -> list:
         return []
 
     # --- ML classify ---
-    clf = joblib.load("models/weather_classifier.pkl")
-    df  = pd.DataFrame(to_process)
-    X   = df[FEATURES]
+    # ML model
+    classifier = WeatherClassifier("models/weather_classifier.pkl")
 
-    predictions   = clf.predict(X)
-    probabilities = clf.predict_proba(X)[:, 1]
+    # predict
+    predictions = classifier.predict(raw_records)
 
     # print(f"Predictions array after classifier: {predictions}")
     # print(f"Probability array after classifier: {probabilities}")
     # print(f"ML classification complete. Good days: {int(predictions.sum())} / {len(predictions)}")
 
-    enrichment_records = [
-        {
-            "date":             to_process[i]["date"],
-            "good_for_running": bool(predictions[i]),
-            "confidence":       round(float(probabilities[i]), 4),
+    enrichment_records = []
+    for row, prediction in zip(to_process, predictions):
+        enrichment_records.append({
+            "date":             row["date"],
+            "good_for_running": prediction.label == "good", #prediction.label == "good" produces a Python bool for the boolean column
+            "confidence":       round(prediction.probability, 4), #and round(prediction.probability, 4) produces a plain Python float
             "llm_summary":      None,
-        }
-        for i in range(len(to_process))
-    ]
+        })
 
     # --- LLM enrich ---
     for i, record in enumerate(enrichment_records):
@@ -192,9 +189,9 @@ from prefect import flow
 
 @flow(log_prints=True)
 def etl_pipeline():
-    raw_records        = extract_weather_data()
-    load_raw_data(raw_records)
-    enrichment_records = double_transform_data(raw_records)
+    raw_records        = extract()
+    load_raw(raw_records)
+    enrichment_records = transform(raw_records)
     load_enriched(enrichment_records)
     print("Pipeline complete.")
 

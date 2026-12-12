@@ -114,7 +114,7 @@ def transform(raw_records: list) -> list:
     classifier = WeatherClassifier("models/weather_classifier.pkl")
 
     # predict
-    predictions = classifier.predict(raw_records)
+    predictions = classifier.predict(to_process)
 
     # print(f"Predictions array after classifier: {predictions}")
     # print(f"Probability array after classifier: {probabilities}")
